@@ -76,7 +76,7 @@ def _sample_input() -> np.ndarray:
 
 
 def _train_step() -> None:
-    global _iter
+    global _weights, _iter
     if _iter >= MAX_ITER:
         return
 
