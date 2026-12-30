@@ -205,6 +205,14 @@ uv run black src/ tests/
 uv run ruff check --fix src/ tests/
 ```
 
+### Monthly Dependency Update
+
+`.github/workflows/monthly-update.yml` runs on the 5th of each month. It upgrades `uv.lock`, runs the lint and test commands above, commits the result to `main` if they pass, and reports to Discord. If they fail, nothing is committed. It never publishes to PyPI.
+
+- Scheduled runs commit only when the Actions variable `MONTHLY_UPDATE_LIVE` is `true`
+- To try it, run **Monthly update** from the Actions tab with `dry_run` on
+- `exclude-newer` in `pyproject.toml` skips packages released in the last 7 days
+
 ### Repository Structure
 
 ```

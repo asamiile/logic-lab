@@ -1,0 +1,41 @@
+# Upgrades uv.lock, tests it, commits it to main, and reports to Discord.
+# Scheduled runs commit nothing until the repository variable
+# MONTHLY_UPDATE_LIVE is set to "true".
+name: Monthly update
+
+on:
+  schedule:
+    # 10:00 JST on the 5th.
+    - cron: "0 1 5 * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only test the updates, commit nothing"
+        type: boolean
+        default: true
+
+concurrency:
+  group: monthly-update
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  monthly-update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Upgrade, test, and notify
+        run: python3 .github/scripts/monthly_update.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || github.event_name == 'schedule' && vars.MONTHLY_UPDATE_LIVE != 'true' }}

@@ -132,6 +132,10 @@ line-length = 100
 target-version = ["py311"]
 exclude = ".venv"
 
+[tool.uv]
+# Skip releases too new for the community to have vetted.
+exclude-newer = "7 days"
+
 [dependency-groups]
 dev = [
     "pytest>=7.0",
