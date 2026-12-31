@@ -135,6 +135,8 @@ exclude = ".venv"
 [tool.uv]
 # Skip releases too new for the community to have vetted.
 exclude-newer = "7 days"
+# moviepy 2.2.1 caps Pillow below 12, which keeps known vulnerabilities in the lockfile.
+override-dependencies = ["pillow>=13.0.0"]
 
 [dependency-groups]
 dev = [
