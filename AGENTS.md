@@ -1,18 +1,11 @@
 # Agent Instructions for Logic Lab
 
-## Commit Policy
-
-Do not commit changes to git. The user handles all commits manually.
-
-Agents may edit files, create directories, and run checks, but must not run `git add`, `git commit`, or other git write operations.
-
 ## Implementation Preferences
 
 - Implement straightforward tasks directly.
 - Keep changes scoped to the requested domain or tool.
 - Run syntax checks for changed Python files.
 - Run focused tests or smoke checks when practical.
-- Leave the working tree ready for user review.
 
 ## Project Structure
 
