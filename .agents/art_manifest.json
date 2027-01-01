@@ -3114,6 +3114,30 @@
       ]
     },
     {
+      "path": "optical/visual_adaptation/visual_adaptation.py",
+      "title": "Visual Adaptation",
+      "category": "optical",
+      "concepts": [
+        "visual adaptation",
+        "afterimage",
+        "retinal fatigue",
+        "leaky integrator",
+        "von Kries gain control",
+        "complementary colors"
+      ],
+      "visual_use": "Use when past light should leave a trace in its opposite color, or when a still picture should slowly fade as an eye gets used to it; works on any image sequence.",
+      "good_for": [
+        "afterimages",
+        "perception pieces",
+        "trails without drawing them"
+      ],
+      "complexity": "low",
+      "dependencies": [
+        "numpy",
+        "py5"
+      ]
+    },
+    {
       "path": "oscillators/chladni_figures/chladni_figures.py",
       "title": "Chladni Figures",
       "category": "oscillators",
