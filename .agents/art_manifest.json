@@ -6341,6 +6341,32 @@
       ]
     },
     {
+      "path": "three_dimensional/heightfield_ray_casting/heightfield_ray_casting.py",
+      "title": "Heightfield Ray Casting",
+      "category": "three_dimensional",
+      "concepts": [
+        "heightfield",
+        "height map",
+        "ray casting",
+        "DDA",
+        "Amanatides-Woo grid traversal",
+        "voxel traversal",
+        "hard shadows"
+      ],
+      "visual_use": "Use for cities, terraces, stairs, or terrain made of columns that need exact edges and cast shadows, seen from a free camera; ports directly to a fragment shader.",
+      "good_for": [
+        "architecture",
+        "block cities",
+        "sunlight and shadow",
+        "isometric views"
+      ],
+      "complexity": "medium",
+      "dependencies": [
+        "numpy",
+        "py5"
+      ]
+    },
+    {
       "path": "three_dimensional/lorenz_strands/lorenz_strands.py",
       "title": "Lorenz Strands",
       "category": "three_dimensional",
