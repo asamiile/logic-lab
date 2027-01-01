@@ -213,6 +213,20 @@ uv run ruff check --fix src/ tests/
 - To try it, run **Monthly update** from the Actions tab with `dry_run` on
 - `exclude-newer` in `pyproject.toml` skips packages released in the last 7 days
 
+### Automatic Merging of New Algorithms
+
+`.github/workflows/auto-merge-algorithm.yml` merges a pull request from an `algorithm/*` branch without a human when all of these pass:
+
+1. **Tests**: lint and tests (`test.yml`)
+2. **Rules** (`.github/scripts/algorithm_pr.py`): only the files of one new algorithm and one new manifest entry; no file, network, process or dynamic-code calls; no private paths, addresses or credentials; size limits
+3. **Claude's review**: correct, not a duplicate, reusable, really tested, and honestly described
+
+The result, merged or not and why, is posted as a comment and sent to Discord. If anything fails, the pull request stays open for you. Merging only updates the release pull request; publishing to PyPI still waits until you merge that one.
+
+- It needs the Actions secret `CLAUDE_CODE_OAUTH_TOKEN`, created with `claude setup-token`
+- It merges only when the Actions variable `AUTO_MERGE_LIVE` is `true`; otherwise it only comments
+- To try it on any pull request, run **Auto-merge algorithm** from the Actions tab with its number. This never merges
+
 ### Repository Structure
 
 ```
