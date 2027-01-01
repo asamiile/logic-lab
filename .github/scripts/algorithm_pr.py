@@ -38,6 +38,13 @@ BANNED_ATTRIBUTES = set(
     "run_path save_bytes save_json save_pickle save_strings savetxt symlink_to system tofile "
     "touch unlink write_bytes write_text".split()
 )
+# Standard modules are reachable through others (`pathlib.os`, `dataclasses.sys`), and
+# `scipy.io` and `numpy.save` write files.
+BANNED_MODULES = set(
+    "asyncio builtins ctypes importlib inspect io marshal modules multiprocessing os pickle popen "
+    "posix runpy shutil socket subprocess sys tempfile threading urllib".split()
+)
+BANNED_ATTRIBUTES |= {"save", "savez", "savez_compressed", "genfromtxt", "loadtxt"}
 PRIVATE_TEXT = [
     (r"/Users/|/home/\w|C:\\\\Users", "a path on someone's computer"),
     (r"[\w.+-]+@[\w-]+\.[a-z]{2,}", "an email address"),
@@ -64,6 +71,10 @@ def read_file(path: str, ref: str) -> str:
     return base64.b64decode(data["content"]).decode("utf-8")
 
 
+def is_banned(name: str) -> bool:
+    return name in BANNED_ATTRIBUTES or name.lstrip("_") in BANNED_MODULES
+
+
 def code_problems(path: str, source: str) -> list[str]:
     """Allow drawing and arithmetic only: no files, network, processes or dynamic code."""
     try:
@@ -77,16 +88,17 @@ def code_problems(path: str, source: str) -> list[str]:
             modules = [alias.name for alias in node.names]
         elif isinstance(node, ast.ImportFrom):
             modules = [node.module or ""] if not node.level else ["(relative import)"]
-            found |= {f"uses `{a.name}`" for a in node.names if a.name in BANNED_ATTRIBUTES}
+            found |= {f"uses `{a.name}`" for a in node.names if is_banned(a.name)}
         elif isinstance(node, ast.Name) and node.id in BANNED_NAMES:
             found.add(f"uses `{node.id}`")
         elif isinstance(node, ast.Attribute):
-            if node.attr in BANNED_ATTRIBUTES or node.attr.startswith("__"):
+            if is_banned(node.attr) or node.attr.startswith("__"):
                 found.add(f"uses `.{node.attr}`")
         found |= {
             f"imports `{m}`"
             for m in modules
-            if m not in ALLOWED_IMPORTS and not ALLOWED_SUBMODULES.match(m)
+            if (m not in ALLOWED_IMPORTS and not ALLOWED_SUBMODULES.match(m))
+            or any(map(is_banned, m.split(".")))
         }
     return [f"`{path}` {item}" for item in sorted(found)]
 
@@ -254,7 +266,7 @@ def notify(text: str) -> None:
 
 def merge(number: str, title: str, sha: str) -> None:
     # --match-head-commit fails if something was pushed after the check.
-    options = ["--squash", "--delete-branch", "--subject", f"{title} (#{number})"]
+    options = ["--squash", "--delete-branch", "--subject", f"{title} (#{number})", "--body", ""]
     gh("pr", "merge", number, "-R", REPO, *options, "--match-head-commit", sha)
 
 

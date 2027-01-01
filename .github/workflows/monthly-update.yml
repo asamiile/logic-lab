@@ -17,25 +17,87 @@ on:
 concurrency:
   group: monthly-update
 
+# The new packages run in "check", so only "finish", which never installs them, may write.
 permissions:
-  contents: write
-  pull-requests: read
+  contents: read
 
 jobs:
-  monthly-update:
+  upgrade:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
+    outputs:
+      base: ${{ steps.upgrade.outputs.base }}
+      changes: ${{ steps.upgrade.outputs.changes }}
+      digest: ${{ steps.upgrade.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          persist-credentials: false
 
       - name: Install uv
         uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
 
-      - name: Upgrade, test, and notify
-        run: python3 .github/scripts/monthly_update.py
+      - name: Upgrade uv.lock
+        id: upgrade
+        run: python3 .github/scripts/monthly_update.py upgrade
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: uv-lock
+          path: uv.lock
+          retention-days: 7
+
+  check:
+    needs: upgrade
+    if: needs.upgrade.outputs.changes != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      error: ${{ steps.check.outputs.error }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.upgrade.outputs.base }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: uv-lock
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+
+      - name: Test the new versions
+        id: check
+        run: python3 .github/scripts/monthly_update.py check
+
+  finish:
+    needs: [upgrade, check]
+    # Also runs after a failure, to report it.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.upgrade.outputs.base || 'main' }}
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.check.result == 'success'
+        with:
+          name: uv-lock
+
+      - name: Commit and notify
+        run: python3 .github/scripts/monthly_update.py finish
         env:
           GH_TOKEN: ${{ github.token }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          CHANGES: ${{ needs.upgrade.outputs.changes }}
+          DIGEST: ${{ needs.upgrade.outputs.digest }}
+          CHECK_RESULT: ${{ needs.check.result }}
+          CHECK_ERROR: ${{ needs.check.outputs.error }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || github.event_name == 'schedule' && vars.MONTHLY_UPDATE_LIVE != 'true' }}

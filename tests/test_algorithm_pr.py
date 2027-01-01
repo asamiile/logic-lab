@@ -194,3 +194,18 @@ def test_reports_a_refused_merge_and_a_broken_check(finish) -> None:
     assert ("workflow", "run") not in calls
     calls, messages = finish(number="")
     assert not calls and "stopped" in messages[0]
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "import pathlib\npathlib.os.popen('id')",
+        "from pathlib import os",
+        "import dataclasses\ndataclasses.sys.modules['subprocess']",
+        "import random\nrandom._os.getcwd()",
+        "from scipy.io import wavfile",
+        "import numpy as np\nnp.save('x', np.zeros(1))",
+    ],
+)
+def test_indirect_ways_to_reach_the_system_are_rejected(code) -> None:
+    assert rules.code_problems("a.py", code)
