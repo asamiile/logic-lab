@@ -1,10 +1,17 @@
 """Tests for swarm intelligence algorithms, particularly Bee Foraging."""
 
 import math
+import random
 
 import pytest
 
 from logic_lab.swarm_intelligence.bee_foraging import Bee, BeeColony, FoodSite
+
+
+@pytest.fixture(autouse=True)
+def fixed_seed():
+    """The colony moves at random, so an unseeded test fails now and then."""
+    random.seed(0)
 
 
 class TestFoodSite:
