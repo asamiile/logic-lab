@@ -15,17 +15,19 @@ def cast_rays(heights: np.ndarray, origins: np.ndarray, directions: np.ndarray):
     """
     Find where rays first meet a field of square columns.
 
-    ``heights[y, x]`` is the height of the column on [x, x+1] x [y, y+1].
+    ``heights[y, x]`` is the height of the column on [x, x+1] x [y, y+1]; it may be negative.
+    Columns are solid and have no bottom: a ray that starts inside one hits it at distance 0.
     Returns (distance, face, cell index); distance is inf and face is MISS for rays that hit nothing.
     Each step moves a ray exactly to the next cell border, so thin columns are never skipped.
     """
     rows, cols = heights.shape
     flat = heights.ravel()
     d = np.where(np.abs(directions) < 1e-12, 1e-12, directions)
-    limits = np.array([cols, rows, flat.max()], dtype=float)
+    low = np.array([0, 0, -np.inf])  # columns have no bottom
+    high = np.array([cols, rows, flat.max()], dtype=float)
 
     # Start where the ray enters the bounding box of the field.
-    t0, t1 = -origins / d, (limits - origins) / d
+    t0, t1 = (low - origins) / d, (high - origins) / d
     near, far = np.minimum(t0, t1), np.maximum(t0, t1)
     entry_axis = near.argmax(axis=1)
     t = np.maximum(near.max(axis=1), 0.0)
