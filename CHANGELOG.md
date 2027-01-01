@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0](https://github.com/asamiile/logic-lab/compare/v0.4.0...v0.5.0) (2027-01-01)
+
+
+### Features
+
+* add heightfield ray casting ([#50](https://github.com/asamiile/logic-lab/issues/50)) ([e87d06e](https://github.com/asamiile/logic-lab/commit/e87d06e416b25409e155d63de2ee3fc297a1bd43))
+* add visual adaptation ([#54](https://github.com/asamiile/logic-lab/issues/54)) ([b2c0abc](https://github.com/asamiile/logic-lab/commit/b2c0abc45c5bcb580cf5f48fe9149e2ac662a6ab))
+
+
+### Bug Fixes
+
+* declare _weights global in the Kohonen SOM training step ([ea61047](https://github.com/asamiile/logic-lab/commit/ea61047efb9f81828539d5e856e384f9004c68e9))
+
+
+### Documentation
+
+* let agents commit changes ([18319ad](https://github.com/asamiile/logic-lab/commit/18319ad1b235b59eb0a271427d966f593f32d50a))
+
 ## [0.4.0](https://github.com/asamiile/logic-lab/compare/v0.3.0...v0.4.0) (2026-08-28)
 
 
