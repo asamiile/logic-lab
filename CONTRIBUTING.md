@@ -21,6 +21,8 @@ uv sync --group dev
 5. **Create PR**: Open a pull request to `main`
 6. **Merge**: Merging to `main` automatically triggers the release process
 
+To have a single new algorithm reviewed and merged automatically, use a branch named `algorithm/{name}` and a title that starts with `feat: add`. See "Automatic Merging of New Algorithms" in `README.md` for the rules.
+
 ## Adding Algorithms
 
 ### File Structure
